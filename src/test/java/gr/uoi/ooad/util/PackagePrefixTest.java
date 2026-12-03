@@ -39,4 +39,27 @@ public class PackagePrefixTest {
                 PackagePrefix.suggest(
                         "src.main.java.gr.uoi.ooad.parser.ast", "gr.uoi.ooad.parser.ast"));
     }
+
+    @Test
+    void prefixOfAFixtureIsSuggestedTest() {
+        assertEquals(
+                "src.test.resources.BookstoreAdvancedV01.src",
+                PackagePrefix.suggest(
+                        "src.test.resources.BookstoreAdvancedV01.src.bookstore", "bookstore"));
+    }
+
+    @Test
+    void noPrefixWhenTheFolderIsThePackageTest() {
+        assertEquals("", PackagePrefix.suggest("gr.uoi.ooad", "gr.uoi.ooad"));
+    }
+
+    @Test
+    void noPrefixWhenTheNamesDoNotMatchTest() {
+        assertEquals("", PackagePrefix.suggest("src.foo", "bar"));
+    }
+
+    @Test
+    void suggestionMatchesWholeFoldersTest() {
+        assertEquals("", PackagePrefix.suggest("src.xbookstore", "bookstore"));
+    }
 }
