@@ -11,4 +11,24 @@ public class PackagePrefixTest {
                 "gr.uoi.ooad.parser.ast",
                 PackagePrefix.strip("src.main.java.gr.uoi.ooad.parser.ast", "src.main.java"));
     }
+
+    @Test
+    void nameWithoutThePrefixStaysTheSameTest() {
+        assertEquals("lib.tools", PackagePrefix.strip("lib.tools", "src.main.java"));
+    }
+
+    @Test
+    void prefixMustMatchWholeFoldersTest() {
+        assertEquals("srcfoo.bar", PackagePrefix.strip("srcfoo.bar", "src"));
+    }
+
+    @Test
+    void sourceFolderItselfBecomesEmptyTest() {
+        assertEquals("", PackagePrefix.strip("src.main.java", "src.main.java"));
+    }
+
+    @Test
+    void emptyPrefixChangesNothingTest() {
+        assertEquals("src.main.java.gr", PackagePrefix.strip("src.main.java.gr", ""));
+    }
 }
