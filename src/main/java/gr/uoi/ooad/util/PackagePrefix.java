@@ -13,6 +13,10 @@ public class PackagePrefix {
     }
 
     public static String suggest(String folderName, String declaredPackage) {
+        String end = "." + declaredPackage;
+        if (folderName.endsWith(end)) {
+            return folderName.substring(0, folderName.length() - end.length());
+        }
         return "";
     }
 }
