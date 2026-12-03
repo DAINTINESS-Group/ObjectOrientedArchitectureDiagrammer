@@ -31,4 +31,12 @@ public class PackagePrefixTest {
     void emptyPrefixChangesNothingTest() {
         assertEquals("src.main.java.gr", PackagePrefix.strip("src.main.java.gr", ""));
     }
+
+    @Test
+    void prefixIsWhatComesBeforeTheDeclaredPackageTest() {
+        assertEquals(
+                "src.main.java",
+                PackagePrefix.suggest(
+                        "src.main.java.gr.uoi.ooad.parser.ast", "gr.uoi.ooad.parser.ast"));
+    }
 }

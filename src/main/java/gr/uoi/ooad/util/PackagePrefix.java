@@ -11,4 +11,8 @@ public class PackagePrefix {
             return name;
         }
     }
+
+    public static String suggest(String folderName, String declaredPackage) {
+        return "";
+    }
 }
