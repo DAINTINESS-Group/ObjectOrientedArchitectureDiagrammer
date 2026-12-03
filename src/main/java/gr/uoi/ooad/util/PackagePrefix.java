@@ -5,6 +5,8 @@ public class PackagePrefix {
         String start = prefix + ".";
         if (name.startsWith(start)) {
             return name.substring(start.length());
+        } else if (name.equals(prefix)) {
+            return "";
         } else {
             return name;
         }
