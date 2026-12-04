@@ -9,7 +9,9 @@ import gr.uoi.ooad.parser.ast.tree.Relationship;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.apache.logging.log4j.LogManager;
@@ -58,8 +60,8 @@ public class ASTParser {
         return classPackages;
     }
 
-    public String suggestPrefix(Map<Path, PackageNode> packageNodes) {
-        return "";
+    public List<String> suggestPrefixes(Map<Path, PackageNode> packageNodes) {
+        return new ArrayList<>();
     }
 
     private void parseFolder(PackageNode currentNode) {

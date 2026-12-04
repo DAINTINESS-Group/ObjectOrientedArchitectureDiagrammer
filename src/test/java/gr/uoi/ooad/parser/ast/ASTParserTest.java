@@ -208,10 +208,10 @@ public class ASTParserTest {
     }
 
     @Test
-    void prefixOfAProjectIsSuggestedTest() {
+    void prefixesOfAProjectIsSuggestedTest() {
         ASTParser parser = new ASTParser();
         Map<Path, PackageNode> packages = parser.parsePackage(BookstoreAdvanced.SRC.path);
 
-        assertEquals("src", parser.suggestPrefix(packages));
+        assertEquals(List.of("src"), parser.suggestPrefixes(packages));
     }
 }
