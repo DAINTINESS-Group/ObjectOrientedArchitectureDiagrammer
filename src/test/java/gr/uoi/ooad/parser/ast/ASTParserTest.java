@@ -206,4 +206,12 @@ public class ASTParserTest {
         assertEquals("bookstore", classPackages.get("bookstore.Book"));
         assertEquals("gui", classPackages.get("gui.Gui"));
     }
+
+    @Test
+    void prefixOfAProjectIsSuggestedTest() {
+        ASTParser parser = new ASTParser();
+        Map<Path, PackageNode> packages = parser.parsePackage(BookstoreAdvanced.SRC.path);
+
+        assertEquals("src", parser.suggestPrefix(packages));
+    }
 }

@@ -58,6 +58,10 @@ public class ASTParser {
         return classPackages;
     }
 
+    public String suggestPrefix(Map<Path, PackageNode> packageNodes) {
+        return "";
+    }
+
     private void parseFolder(PackageNode currentNode) {
         try (DirectoryStream<Path> filesStream = Files.newDirectoryStream(currentNode.getPath())) {
             for (Path path : filesStream) {
