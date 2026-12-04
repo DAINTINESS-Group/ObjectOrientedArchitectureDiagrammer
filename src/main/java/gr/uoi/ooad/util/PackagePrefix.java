@@ -12,7 +12,11 @@ public class PackagePrefix {
     }
 
     public static String display(String name) {
-        return name;
+        String shown = strip(name, chosen);
+        if (shown.isEmpty()) {
+            return name;
+        }
+        return shown;
     }
 
     public static String strip(String name, String prefix) {
