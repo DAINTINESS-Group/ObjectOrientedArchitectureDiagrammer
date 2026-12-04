@@ -208,7 +208,7 @@ public class ASTParserTest {
     }
 
     @Test
-    void prefixesOfAProjectIsSuggestedTest() {
+    void prefixesOfAProjectAreSuggestedTest() {
         ASTParser parser = new ASTParser();
         Map<Path, PackageNode> packages = parser.parsePackage(BookstoreAdvanced.SRC.path);
 

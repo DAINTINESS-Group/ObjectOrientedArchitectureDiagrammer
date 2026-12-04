@@ -6,6 +6,7 @@ import com.github.javaparser.ParseProblemException;
 import gr.uoi.ooad.parser.ast.tree.LeafNode;
 import gr.uoi.ooad.parser.ast.tree.PackageNode;
 import gr.uoi.ooad.parser.ast.tree.Relationship;
+import gr.uoi.ooad.util.PackagePrefix;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -61,7 +62,21 @@ public class ASTParser {
     }
 
     public List<String> suggestPrefixes(Map<Path, PackageNode> packageNodes) {
-        return new ArrayList<>();
+        Map<String, Integer> counts = new HashMap<>();
+
+        for (PackageNode packageNode : packageNodes.values()) {
+            for (LeafNode leafNode : packageNode.getLeafNodes().values()) {
+                String prefix =
+                        PackagePrefix.suggest(packageNode.getNodeName(), leafNode.packageName());
+                if (!prefix.isEmpty()) {
+                    counts.put(prefix, counts.getOrDefault(prefix, 0) + 1);
+                }
+            }
+        }
+
+        List<String> prefixes = new ArrayList<>(counts.keySet());
+        prefixes.sort((a, b) -> counts.get(b) - counts.get(a));
+        return prefixes;
     }
 
     private void parseFolder(PackageNode currentNode) {
