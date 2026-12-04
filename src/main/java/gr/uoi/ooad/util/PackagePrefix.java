@@ -1,8 +1,20 @@
 package gr.uoi.ooad.util;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class PackagePrefix {
+
+    private static List<String> chosen = new ArrayList<>();
+
+    public static void setChosen(List<String> prefixes) {
+        chosen = new ArrayList<>(prefixes);
+    }
+
+    public static String display(String name) {
+        return name;
+    }
+
     public static String strip(String name, String prefix) {
         String start = prefix + ".";
         if (name.startsWith(start)) {

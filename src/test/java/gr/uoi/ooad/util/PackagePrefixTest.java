@@ -65,7 +65,7 @@ public class PackagePrefixTest {
     }
 
     @Test
-    void longestMatchingPrefixIsRemovedFirst() {
+    void longestMatchingPrefixIsRemovedFirstTest() {
         assertEquals(
                 "model",
                 PackagePrefix.strip(
@@ -84,5 +84,17 @@ public class PackagePrefixTest {
     @Test
     void nameWithoutAnyPrefixStaysTheSameTest() {
         assertEquals("target.x", PackagePrefix.strip("target.x", List.of("src.main.java")));
+    }
+
+    @Test
+    void chosenPrefixIsHiddenTest() {
+        PackagePrefix.setChosen(List.of("src"));
+        assertEquals("bookstore", PackagePrefix.display("src.bookstore"));
+    }
+
+    @Test
+    void sourceFolderKeepsItsNameTest() {
+        PackagePrefix.setChosen(List.of("src"));
+        assertEquals("src", PackagePrefix.display("src"));
     }
 }
