@@ -5,6 +5,7 @@ import static proguard.classfile.ClassConstants.CLASS_FILE_EXTENSION;
 import static proguard.classfile.JavaConstants.JAVA_FILE_EXTENSION;
 import static proguard.classfile.JavaTypeConstants.PACKAGE_SEPARATOR;
 
+import gr.uoi.ooad.util.PackagePrefix;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -18,6 +19,7 @@ import javafx.scene.control.CheckBoxTreeItem;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
 import javafx.scene.control.cell.CheckBoxTreeCell;
+import javafx.util.StringConverter;
 import proguard.classfile.util.ClassUtil;
 import proguard.io.ClassPathEntry;
 
@@ -42,7 +44,29 @@ public class ProjectTreeView {
     public void createTreeView() {
         rootItem = new CheckBoxTreeItem<>(sourceFolderPath.getFileName().toString());
         treeView.setShowRoot(true);
-        treeView.setCellFactory(CheckBoxTreeCell.forTreeView());
+        String rootName = rootItem.getValue();
+        treeView.setCellFactory(
+                CheckBoxTreeCell.forTreeView(
+                        item -> ((CheckBoxTreeItem<String>) item).selectedProperty(),
+                        new StringConverter<TreeItem<String>>() {
+                            @Override
+                            public String toString(TreeItem<String> item) {
+                                if (item == rootItem) {
+                                    return item.getValue();
+                                }
+                                String fullName = rootName + "." + item.getValue();
+                                String shown = PackagePrefix.display(fullName);
+                                if (shown.equals(fullName)) {
+                                    return item.getValue();
+                                }
+                                return shown;
+                            }
+
+                            @Override
+                            public TreeItem<String> fromString(String text) {
+                                return null;
+                            }
+                        }));
         resizer.makeResizable(treeView);
         try (DirectoryStream<Path> folderStream = Files.newDirectoryStream(sourceFolderPath)) {
             for (Path path : folderStream) {
