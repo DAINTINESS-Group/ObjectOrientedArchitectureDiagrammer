@@ -16,6 +16,9 @@ Fixes and extensions of the AST parser, its outputs and its diagnostics. Every c
 
 - **Nesting.** The `NESTING` relationship is drawn as a line with a circled plus (⊕) at the outer class, in PlantUML ([#53](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/53)) and in the GUI ([#54](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/54)). In GraphML it has an empty circle, because yEd has no ⊕. `ShadowCleaner` keeps the nesting line when the two classes also have another relationship. ([#54](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/54))
 
+### GUI 
+- **Package names without the source folders.** The project tree and the package diagram showed the whole folder path of each package, e.g. `src.main.java.gr.uoi.ooad.parser`. When a project is opened, the folder of each class is now compared with the package that its file declares, and what comes before the package is a source folder (`PackagePrefix.suggest`, `ASTParser.suggestPrefixes`). A window lists these folders, the most common first, all checked, and the checked ones are hidden from the names (`PackagePrefix.display`), e.g. `gr.uoi.ooad.parser`. Only the shown text changes: the names that choose the classes and identify the packages stay the same. ([#61](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/61))
+
 ### Logging
 
 - **The log4j configuration.** The tool loaded the `log4j2.xml` of the ProGuard jar instead of its own, so no `info` message was shown, and warnings had no time or level. The configuration of the project is now at the root of the resources, so it is found first. ([#56](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/56))
@@ -39,12 +42,19 @@ Fixes and extensions of the AST parser, its outputs and its diagnostics. Every c
   Known limits of the parser are kept as `@Disabled` tests, ready for the day they are fixed. ([#51](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/51))
 - Every fix above came with its own tests. 
 
+### Code style
+
+- **Spotless.** The whole code was formatted once with Spotless (google-java-format, AOSP style), so the `Spotless` step of the CI passes. `./mvnw spotless:apply` formats the code before a commit. ([#60](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/60))
+
 ### Known limitations
 
 - **Parser**
     - An inner class that extends another inner class of the same outer class gets no arc. The AST log reports it as `MISSED`.
     - There is no composition, and aggregation is found only for some collections, and sometimes for types that only look like collections.
-- **Packages:** the app still shows the names of the folders, in the project tree and in the package diagram. The map of `createClassPackages` is not used by the app yet.
+- **Packages**
+  - The map of `createClassPackages` is not used by the app yet.
+  - The same package in two source folders, e.g. in `src/main/java` and `src/test/java`, gets the same short name twice when both are in one package diagram.
+  - The `target` folder of Maven is shown in the project tree, with copies of the source folders.
 - **Outputs**
     - yEd has no ⊕, so GraphML shows an empty circle.
     - In the GUI, the diamond of an aggregation is never drawn.

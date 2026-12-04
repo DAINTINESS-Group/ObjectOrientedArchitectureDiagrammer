@@ -10,6 +10,7 @@ import gr.uoi.ooad.model.graph.Arc;
 import gr.uoi.ooad.model.graph.ArcType;
 import gr.uoi.ooad.model.graph.PackageVertex;
 import gr.uoi.ooad.model.graph.VertexType;
+import gr.uoi.ooad.util.PackagePrefix;
 import gr.uoi.smartgraph.graphview.element.PackageNodeElement;
 import gr.uoi.smartgraph.graphview.element.UMLEdgeElement;
 import gr.uoi.smartgraph.graphview.element.UMLEdgeElementFactory;
@@ -32,6 +33,7 @@ public class JavaFXPackageVisualization implements JavaFXVisualization {
         Graph<UMLNodeElement, UMLEdgeElement> graph = createGraph();
         vertexCollection = graph.vertices();
         graphView = SmartGraphFactory.createGraphView(graph);
+        graphView.setVertexLabelProvider(node -> PackagePrefix.display(node.getName()));
         setVertexCustomStyle();
 
         return graphView;

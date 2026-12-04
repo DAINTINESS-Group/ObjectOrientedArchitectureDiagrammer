@@ -3,8 +3,11 @@ package gr.uoi.ooad.view;
 import com.google.gson.JsonParseException;
 import gr.uoi.ooad.controller.Controller;
 import gr.uoi.ooad.controller.ControllerFactory;
+import gr.uoi.ooad.parser.ast.ASTParser;
+import gr.uoi.ooad.util.PackagePrefix;
 import java.io.File;
 import java.net.URL;
+import java.util.List;
 import java.util.Objects;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
@@ -28,6 +31,12 @@ public class MenuUtility {
                 PopupWindow.createPopupInfoWindow("You should select a directory!", "Error");
                 return;
             }
+
+            ASTParser parser = new ASTParser();
+            List<String> suggested =
+                    parser.suggestPrefixes(parser.parsePackage(selectedDirectory.toPath()));
+            PackagePrefix.setChosen(PrefixDialog.choose(suggested));
+
             URL url = MenuUtility.class.getResource("/fxml/DiagramCreationView.fxml");
             FXMLLoader loader = new FXMLLoader();
             loader.setLocation(url);
