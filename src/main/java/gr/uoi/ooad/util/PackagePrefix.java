@@ -1,5 +1,7 @@
 package gr.uoi.ooad.util;
 
+import java.util.List;
+
 public class PackagePrefix {
     public static String strip(String name, String prefix) {
         String start = prefix + ".";
@@ -10,6 +12,10 @@ public class PackagePrefix {
         } else {
             return name;
         }
+    }
+
+    public static String strip(String name, List<String> prefixes) {
+        return name;
     }
 
     public static String suggest(String folderName, String declaredPackage) {

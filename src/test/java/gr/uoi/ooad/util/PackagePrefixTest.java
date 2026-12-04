@@ -2,6 +2,7 @@ package gr.uoi.ooad.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 public class PackagePrefixTest {
@@ -61,5 +62,27 @@ public class PackagePrefixTest {
     @Test
     void suggestionMatchesWholeFoldersTest() {
         assertEquals("", PackagePrefix.suggest("src.xbookstore", "bookstore"));
+    }
+
+    @Test
+    void longestMatchingPrefixIsRemovedFirst() {
+        assertEquals(
+                "model",
+                PackagePrefix.strip(
+                        "src.test.resources.LatexEditor.src.model",
+                        List.of("src", "src.test.resources.LatexEditor.src")));
+    }
+
+    @Test
+    void eachNameLosesItsOwnPrefixTest() {
+        assertEquals(
+                "gr.uoi",
+                PackagePrefix.strip(
+                        "src.test.java.gr.uoi", List.of("src.main.java", "src.test.java")));
+    }
+
+    @Test
+    void nameWithoutAnyPrefixStaysTheSameTest() {
+        assertEquals("target.x", PackagePrefix.strip("target.x", List.of("src.main.java")));
     }
 }
