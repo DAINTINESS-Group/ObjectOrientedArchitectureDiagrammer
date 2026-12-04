@@ -15,7 +15,14 @@ public class PackagePrefix {
     }
 
     public static String strip(String name, List<String> prefixes) {
-        return name;
+        String best = "";
+        for (String prefix : prefixes) {
+            boolean matches = !strip(name, prefix).equals(name);
+            if (matches && prefix.length() > best.length()) {
+                best = prefix;
+            }
+        }
+        return strip(name, best);
     }
 
     public static String suggest(String folderName, String declaredPackage) {
