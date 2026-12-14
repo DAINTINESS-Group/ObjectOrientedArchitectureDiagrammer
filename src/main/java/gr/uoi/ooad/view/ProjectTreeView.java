@@ -6,6 +6,7 @@ import static proguard.classfile.JavaConstants.JAVA_FILE_EXTENSION;
 import static proguard.classfile.JavaTypeConstants.PACKAGE_SEPARATOR;
 
 import gr.uoi.ooad.util.PackagePrefix;
+import gr.uoi.ooad.util.ProjectKind;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -32,13 +33,14 @@ public class ProjectTreeView {
     private final List<String> files = new ArrayList<>();
     private final TreeViewResizer resizer = new TreeViewResizer();
     private CheckBoxTreeItem<String> rootItem;
-    private ProjectType projectType;
+    private final ProjectKind projectType;
 
     private ObservableSet<CheckBoxTreeItem<?>> checkedItems;
 
     public ProjectTreeView(TreeView<String> treeView, Path sourceFolderPath) {
         this.treeView = treeView;
         this.sourceFolderPath = sourceFolderPath;
+        this.projectType = ProjectKind.of(sourceFolderPath.toAbsolutePath());
     }
 
     public void createTreeView() {
@@ -99,10 +101,8 @@ public class ProjectTreeView {
             String name;
             if (string.endsWith(JAVA_FILE_EXTENSION)) {
                 name = path.getFileName().toString();
-                projectType = ProjectType.SOURCE_FILE;
             } else {
                 name = ClassUtil.externalClassName(subtractFileExtension(relativePath));
-                projectType = ProjectType.CLASS_FILE;
             }
 
             parent.getChildren().add(new CheckBoxTreeItem<>(name));
@@ -145,7 +145,7 @@ public class ProjectTreeView {
             }
         }
 
-        if (fileType == PACKAGE && projectType == ProjectType.SOURCE_FILE) {
+        if (fileType == PACKAGE && projectType == ProjectKind.SOURCE_FILE) {
             return selectedFiles.stream()
                     .map(it -> sourceFolderPath.getFileName().toString() + PACKAGE_SEPARATOR + it)
                     .toList();
@@ -178,11 +178,6 @@ public class ProjectTreeView {
 
     public Path getSourceFolderPath() {
         return sourceFolderPath;
-    }
-
-    enum ProjectType {
-        CLASS_FILE,
-        SOURCE_FILE
     }
 
     public enum FileType {
