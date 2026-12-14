@@ -1,8 +1,5 @@
 package gr.uoi.ooad.manager;
 
-import static proguard.classfile.ClassConstants.CLASS_FILE_EXTENSION;
-import static proguard.classfile.JavaConstants.JAVA_FILE_EXTENSION;
-
 import gr.uoi.ooad.diagnostics.ParserDiagnostics;
 import gr.uoi.ooad.model.diagram.ClassDiagram;
 import gr.uoi.ooad.model.diagram.PackageDiagram;
@@ -10,13 +7,9 @@ import gr.uoi.ooad.model.graph.ClassifierVertex;
 import gr.uoi.ooad.model.graph.PackageVertex;
 import gr.uoi.ooad.parser.ast.ASTInterpreter;
 import gr.uoi.ooad.parser.classfile.ClassFileInterpreter;
+import gr.uoi.ooad.util.ProjectKind;
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.FileVisitResult;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.SimpleFileVisitor;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -25,8 +18,7 @@ import proguard.io.ClassPathEntry;
 
 public class Project {
     private final Path path;
-
-    private InterpreterType interpreterType;
+    private ProjectKind interpreterType;
 
     public Project(Path path) {
         this.path = path;
@@ -37,38 +29,11 @@ public class Project {
         File file = path.toFile();
         // Are we parsing from a directory?
         if (file.isDirectory()) {
-            try {
-                Files.walkFileTree(
-                        path,
-                        new SimpleFileVisitor<>() {
-                            @Override
-                            public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) {
-                                // We don't support a mix of class and source files, so
-                                // exit as soon as we find either one or the other.
-                                if (path.toAbsolutePath()
-                                        .toString()
-                                        .endsWith(JAVA_FILE_EXTENSION)) {
-                                    interpreterType = InterpreterType.SOURCE_FILE;
-                                    return FileVisitResult.TERMINATE;
-                                } else if (path.toAbsolutePath()
-                                        .toString()
-                                        .endsWith(CLASS_FILE_EXTENSION)) {
-                                    interpreterType = InterpreterType.CLASS_FILE;
-                                    return FileVisitResult.TERMINATE;
-                                }
-
-                                return FileVisitResult.CONTINUE;
-                            }
-                        });
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-
+            interpreterType = ProjectKind.of(path);
         } else {
             // If this is not a directory, then the entry must be one of the supported types.
             if (!isEntrySupported(file)) throw new IllegalStateException();
-
-            interpreterType = InterpreterType.CLASS_FILE;
+            interpreterType = ProjectKind.CLASS_FILE;
         }
     }
 
@@ -127,11 +92,6 @@ public class Project {
                 yield vertices;
             }
         };
-    }
-
-    enum InterpreterType {
-        CLASS_FILE,
-        SOURCE_FILE
     }
 
     private static boolean isEntrySupported(File file) {
