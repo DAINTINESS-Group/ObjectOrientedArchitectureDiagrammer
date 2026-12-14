@@ -19,6 +19,8 @@ Fixes and extensions of the AST parser, its outputs and its diagnostics. Every c
 ### GUI 
 - **Package names without the source folders.** The project tree and the package diagram showed the whole folder path of each package, e.g. `src.main.java.gr.uoi.ooad.parser`. When a project is opened, the folder of each class is now compared with the package that its file declares, and what comes before the package is a source folder (`PackagePrefix.suggest`, `ASTParser.suggestPrefixes`). A window lists these folders, the most common first, all checked, and the checked ones are hidden from the names (`PackagePrefix.display`), e.g. `gr.uoi.ooad.parser`. Only the shown text changes: the names that choose the classes and identify the packages stay the same. ([#61](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/61))
 
+- **Projects with both source and class files.** The package diagram was empty for projects with both `.java` and `.class`/`.jar` files, e.g. `BicycleRaceV01`. The project tree and `Project` now decide the kind of the project in one place, `ProjectKind.of`: a folder with at least one `.java` file is a source project. ([#62](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/62))
+
 ### Logging
 
 - **The log4j configuration.** The tool loaded the `log4j2.xml` of the ProGuard jar instead of its own, so no `info` message was shown, and warnings had no time or level. The configuration of the project is now at the root of the resources, so it is found first. ([#56](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/56))
