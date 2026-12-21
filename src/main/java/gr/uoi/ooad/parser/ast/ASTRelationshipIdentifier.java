@@ -115,7 +115,9 @@ public class ASTRelationshipIdentifier {
                         leafNodes.get(i).getMethodReturnTypes(), leafNodes.get(j).nodeName())
                 || doesRelationshipExist(
                         new ArrayList<>(leafNodes.get(i).variables().values()),
-                        leafNodes.get(j).nodeName())) {
+                        leafNodes.get(j).nodeName())
+                || doesRelationshipExist(
+                        leafNodes.get(i).usedTypes(), leafNodes.get(j).nodeName())) {
             return true;
         }
         return doesRelationshipExist(

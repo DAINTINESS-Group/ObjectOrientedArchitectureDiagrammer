@@ -21,7 +21,8 @@ public record LeafNode(
         List<String> records,
         List<LeafNode> innerClasses,
         List<String> innerEnums,
-        List<String> createdObjects) {
+        List<String> createdObjects,
+        List<String> usedTypes) {
 
     public List<String> getMethodReturnTypes() {
         return methods.stream()

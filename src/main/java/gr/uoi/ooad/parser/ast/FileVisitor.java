@@ -17,6 +17,13 @@ import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.Parameter;
 import com.github.javaparser.ast.body.RecordDeclaration;
 import com.github.javaparser.ast.body.VariableDeclarator;
+import com.github.javaparser.ast.expr.CastExpr;
+import com.github.javaparser.ast.expr.ClassExpr;
+import com.github.javaparser.ast.expr.Expression;
+import com.github.javaparser.ast.expr.FieldAccessExpr;
+import com.github.javaparser.ast.expr.InstanceOfExpr;
+import com.github.javaparser.ast.expr.MethodCallExpr;
+import com.github.javaparser.ast.expr.MethodReferenceExpr;
 import com.github.javaparser.ast.expr.ObjectCreationExpr;
 import com.github.javaparser.ast.expr.VariableDeclarationExpr;
 import com.github.javaparser.ast.nodeTypes.NodeWithSimpleName;
@@ -59,6 +66,7 @@ public class FileVisitor {
     private final VariableVisitor variableVisitor = new VariableVisitor();
     private final ObjectCreationVisitor objectCreationVisitor = new ObjectCreationVisitor();
     private final ImportVisitor importVisitor = new ImportVisitor();
+    private final UsedTypeVisitor usedTypeVisitor = new UsedTypeVisitor();
     private final LeafNodeBuilder leafNodeBuilder;
     private final Map<String, String> variablesMap;
     private final List<String> objectTypes;
@@ -70,6 +78,7 @@ public class FileVisitor {
     private final List<ClassOrInterfaceDeclaration> innerClassDeclarations;
     private final List<String> imports;
     private final List<String> createdObjects;
+    private final List<String> usedTypes;
     private final List<String> unassignedObjects;
     private final List<String> implementedInterfaces;
     private final List<String> enums;
@@ -91,6 +100,7 @@ public class FileVisitor {
         innerClassDeclarations = new ArrayList<>();
         leafNodeBuilder = new LeafNodeBuilder(parentNode, path);
         createdObjects = new ArrayList<>();
+        usedTypes = new ArrayList<>();
         unassignedObjects = new ArrayList<>();
         imports = new ArrayList<>();
         implementedInterfaces = new ArrayList<>();
@@ -131,6 +141,7 @@ public class FileVisitor {
                 compilationUnit.accept(variableVisitor, null);
                 compilationUnit.accept(methodNameVisitor, null);
                 compilationUnit.accept(objectCreationVisitor, null);
+                compilationUnit.accept(usedTypeVisitor, null);
                 unassignedObjects.addAll(populateCreatedObjects());
             }
             for (ClassOrInterfaceDeclaration innerClassDeclaration : innerClassDeclarations) {
@@ -146,6 +157,7 @@ public class FileVisitor {
                 .setBaseClass(baseClass)
                 .setFields(fields)
                 .setCreatedObjects(unassignedObjects)
+                .setUsedTypes(usedTypes)
                 .setMethods(methods)
                 .setNodeName(nodeName)
                 .setPackageName(packageName)
@@ -438,9 +450,87 @@ public class FileVisitor {
             super.visit(importDeclaration, arg);
 
             String name = importDeclaration.getNameAsString();
+            if (importDeclaration.isStatic()) {
+                // "import static helper.Util.help;" and "import static helper.Util.*;"
+                // both use the class helper.Util.
+                String className =
+                        importDeclaration.isAsterisk()
+                                ? name
+                                : name.substring(0, name.lastIndexOf('.'));
+                imports.add(className);
+                usedTypes.add(className.substring(className.lastIndexOf('.') + 1));
+                return;
+            }
             // For "import target.*;" the name is only "target", so we put the ".*" back,
             // otherwise isImported never matches the classes of that package.
             imports.add(importDeclaration.isAsterisk() ? name + ".*" : name);
+        }
+    }
+
+    /**
+     * Finds the classes that a class uses without a field, parameter or variable of their type:
+     * static methods and fields (Util.help(), Color.RED), method references (Util::help),
+     * instanceof, casts and class literals (Target.class).
+     */
+    private class UsedTypeVisitor extends OuterClassVisitor {
+
+        @Override
+        public void visit(MethodCallExpr methodCallExpr, Void arg) {
+            super.visit(methodCallExpr, arg);
+
+            methodCallExpr.getScope().ifPresent(FileVisitor.this::addClassName);
+        }
+
+        @Override
+        public void visit(FieldAccessExpr fieldAccessExpr, Void arg) {
+            super.visit(fieldAccessExpr, arg);
+
+            addClassName(fieldAccessExpr.getScope());
+        }
+
+        @Override
+        public void visit(MethodReferenceExpr methodReferenceExpr, Void arg) {
+            super.visit(methodReferenceExpr, arg);
+
+            addClassName(methodReferenceExpr.getScope());
+        }
+
+        @Override
+        public void visit(InstanceOfExpr instanceOfExpr, Void arg) {
+            super.visit(instanceOfExpr, arg);
+
+            usedTypes.add(getType(instanceOfExpr.getType().asString()));
+        }
+
+        @Override
+        public void visit(CastExpr castExpr, Void arg) {
+            super.visit(castExpr, arg);
+
+            usedTypes.add(getType(castExpr.getType().asString()));
+        }
+
+        @Override
+        public void visit(ClassExpr classExpr, Void arg) {
+            super.visit(classExpr, arg);
+
+            usedTypes.add(getType(classExpr.getType().asString()));
+        }
+    }
+
+    /**
+     * Without a symbol solver, "Util" in Util.help() is only a name, like the name of a variable.
+     * By the Java naming conventions, a name that starts with a capital letter is a class.
+     */
+    private void addClassName(Expression scope) {
+        String name = "";
+        if (scope.isNameExpr()) {
+            name = scope.asNameExpr().getNameAsString();
+        } else if (scope.isTypeExpr()) {
+            name = scope.asTypeExpr().getType().asString();
+        }
+
+        if (!name.isEmpty() && Character.isUpperCase(name.charAt(0))) {
+            usedTypes.add(getType(name));
         }
     }
 

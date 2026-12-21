@@ -13,6 +13,7 @@ public class LeafNodeBuilder {
     private final List<String> imports;
     private final List<String> implementedInterfaces;
     private final List<String> createdObjects;
+    private final List<String> usedTypes;
     private final List<LeafNode> innerClasses;
     private final List<String> innerEnums;
     private final List<String> records;
@@ -28,6 +29,7 @@ public class LeafNodeBuilder {
         this.path = path;
         implementedInterfaces = new ArrayList<>();
         createdObjects = new ArrayList<>();
+        usedTypes = new ArrayList<>();
         innerClasses = new ArrayList<>();
         innerEnums = new ArrayList<>();
         records = new ArrayList<>();
@@ -81,6 +83,11 @@ public class LeafNodeBuilder {
         return this;
     }
 
+    public LeafNodeBuilder setUsedTypes(List<String> usedTypes) {
+        this.usedTypes.addAll(usedTypes);
+        return this;
+    }
+
     public LeafNodeBuilder setInnerEnums(List<String> enums) {
         this.innerEnums.addAll(enums);
         return this;
@@ -122,6 +129,7 @@ public class LeafNodeBuilder {
                 records,
                 innerClasses,
                 innerEnums,
-                createdObjects);
+                createdObjects,
+                usedTypes);
     }
 }
