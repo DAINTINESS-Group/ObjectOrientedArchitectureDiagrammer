@@ -60,8 +60,13 @@ public class ParserDiagnosticsTest {
                 ParserDiagnostics.chosenLines(
                         ParserDiagnostics.allLines(interpreter), List.of("Book", "Item", "Gui"));
 
+        // The classes come out of a HashMap, so Book and Gui can come in any order.
+        // We sort the lines: the test checks which lines are kept, not their order.
         assertEquals(
-                List.of("FOUND extension Book -> Item", "EXTERNAL extension Gui -> Application"),
-                lines);
+                List.of(
+                        "EXTERNAL extension Gui -> Application",
+                        "FOUND dependency Gui -> Item",
+                        "FOUND extension Book -> Item"),
+                lines.stream().sorted().toList());
     }
 }

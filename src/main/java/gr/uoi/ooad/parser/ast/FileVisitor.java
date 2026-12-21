@@ -377,6 +377,12 @@ public class FileVisitor {
         public void visit(VariableDeclarationExpr variableDeclarationExpr, Void arg) {
             super.visit(variableDeclarationExpr, null);
 
+            // A local variable uses its type, whatever its value is, e.g.
+            // Target target = Factory.make(); or for (Target target : targets).
+            variableDeclarationExpr
+                    .getVariables()
+                    .forEach(it -> usedTypes.add(getType(it.getTypeAsString())));
+
             Pattern pattern =
                     Pattern.compile(
                             "[A-Za-z0-9]+ [A-Za-z0-9]+ = new ([A-Za-z0-9]+)\\([A-Za-z0-9]*[,"
