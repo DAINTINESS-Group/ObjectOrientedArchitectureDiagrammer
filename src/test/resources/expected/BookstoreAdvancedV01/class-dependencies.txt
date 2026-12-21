@@ -1,0 +1,27 @@
+# Class dependencies of BookstoreAdvancedV01, one per line.
+# Written by ExpectedDependenciesGenerator (jdeps). Lines that start with #
+# are not checked: the source does not name the target (e.g. a.getB().run()).
+bookstore.Book -> bookstore.Item
+bookstore.CD -> bookstore.Item
+bookstore.ItemFactory -> bookstore.Book
+bookstore.ItemFactory -> bookstore.CD
+bookstore.ItemFactory -> bookstore.Item
+bookstore.ItemManager -> bookstore.Item
+bookstore.ShoppingCart -> bookstore.Item
+gui.AdvancedBookstoreApplication -> bookstore.Item
+gui.AdvancedBookstoreApplication -> bookstore.ItemFactory
+gui.AdvancedBookstoreApplication -> bookstore.ItemManager
+gui.AdvancedBookstoreApplication -> bookstore.ShoppingCart
+gui.CartController -> bookstore.Item
+gui.CartController -> bookstore.ShoppingCart
+gui.CartController -> gui.ShopItem
+gui.CartViewer -> bookstore.ShoppingCart
+gui.CartViewer -> gui.CartController
+gui.Gui -> bookstore.Item
+gui.Gui -> bookstore.ItemFactory
+gui.Gui -> bookstore.ItemManager
+gui.Gui -> gui.GuiEventHandler
+gui.GuiEventHandler -> bookstore.Item
+gui.GuiEventHandler -> bookstore.ShoppingCart
+gui.GuiEventHandler -> gui.CartViewer
+gui.GuiEventHandler -> gui.ShopItem

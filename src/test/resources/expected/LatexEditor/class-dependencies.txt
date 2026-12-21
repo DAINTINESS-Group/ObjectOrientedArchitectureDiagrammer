@@ -1,0 +1,70 @@
+# Class dependencies of LatexEditor, one per line.
+# Written by ExpectedDependenciesGenerator (jdeps). Lines that start with #
+# are not checked: the source does not name the target (e.g. a.getB().run()).
+controller.LatexEditorController -> controller.commands.Command
+controller.LatexEditorController -> controller.commands.CommandFactory
+controller.LatexEditorController -> model.VersionsManager
+controller.commands.AddLatexCommand -> controller.commands.Command
+controller.commands.AddLatexCommand -> model.VersionsManager
+controller.commands.ChangeVersionsStrategyCommand -> controller.commands.Command
+controller.commands.ChangeVersionsStrategyCommand -> model.VersionsManager
+controller.commands.CommandFactory -> controller.commands.AddLatexCommand
+controller.commands.CommandFactory -> controller.commands.ChangeVersionsStrategyCommand
+controller.commands.CommandFactory -> controller.commands.Command
+controller.commands.CommandFactory -> controller.commands.CreateCommand
+controller.commands.CommandFactory -> controller.commands.DisableVersionsManagementCommand
+controller.commands.CommandFactory -> controller.commands.EditCommand
+controller.commands.CommandFactory -> controller.commands.EnableVersionsManagementCommand
+controller.commands.CommandFactory -> controller.commands.LoadCommand
+controller.commands.CommandFactory -> controller.commands.RollbackToPreviousVersionCommand
+controller.commands.CommandFactory -> controller.commands.SaveCommand
+controller.commands.CommandFactory -> model.DocumentManager
+controller.commands.CommandFactory -> model.VersionsManager
+controller.commands.CreateCommand -> controller.commands.Command
+controller.commands.CreateCommand -> model.Document
+controller.commands.CreateCommand -> model.DocumentManager
+controller.commands.CreateCommand -> model.VersionsManager
+controller.commands.DisableVersionsManagementCommand -> controller.commands.Command
+controller.commands.DisableVersionsManagementCommand -> model.VersionsManager
+controller.commands.EditCommand -> controller.commands.Command
+controller.commands.EditCommand -> model.VersionsManager
+controller.commands.EnableVersionsManagementCommand -> controller.commands.Command
+controller.commands.EnableVersionsManagementCommand -> model.VersionsManager
+controller.commands.LoadCommand -> controller.commands.Command
+controller.commands.LoadCommand -> model.VersionsManager
+controller.commands.RollbackToPreviousVersionCommand -> controller.commands.Command
+controller.commands.RollbackToPreviousVersionCommand -> model.VersionsManager
+controller.commands.SaveCommand -> controller.commands.Command
+controller.commands.SaveCommand -> model.VersionsManager
+model.DocumentManager -> model.Document
+model.VersionsManager -> model.Document
+model.VersionsManager -> model.strategies.StableVersionsStrategy
+model.VersionsManager -> model.strategies.VersionsStrategy
+model.VersionsManager -> model.strategies.VolatileVersionsStrategy
+model.VersionsManager -> view.LatexEditorView
+model.strategies.StableVersionsStrategy -> model.Document
+model.strategies.StableVersionsStrategy -> model.strategies.VersionsStrategy
+model.strategies.VersionsStrategy -> model.Document
+model.strategies.VersionsStrategyFactory -> model.strategies.StableVersionsStrategy
+model.strategies.VersionsStrategyFactory -> model.strategies.VersionsStrategy
+model.strategies.VersionsStrategyFactory -> model.strategies.VolatileVersionsStrategy
+model.strategies.VolatileVersionsStrategy -> model.Document
+model.strategies.VolatileVersionsStrategy -> model.strategies.VersionsStrategy
+# view.ChooseTemplate -> controller.LatexEditorController
+view.ChooseTemplate -> view.LatexEditorView
+view.ChooseTemplate -> view.MainWindow
+view.ChooseTemplate -> view.OpeningWindow
+view.LatexEditorView -> controller.LatexEditorController
+view.LatexEditorView -> model.Document
+view.LatexEditorView -> model.VersionsManager
+# view.MainWindow -> controller.LatexEditorController
+view.MainWindow -> model.Document
+# view.MainWindow -> model.VersionsManager
+view.MainWindow -> view.ChooseTemplate
+view.MainWindow -> view.LatexEditorView
+view.OpeningWindow -> controller.LatexEditorController
+view.OpeningWindow -> model.VersionsManager
+view.OpeningWindow -> model.strategies.VersionsStrategy
+view.OpeningWindow -> model.strategies.VolatileVersionsStrategy
+view.OpeningWindow -> view.ChooseTemplate
+view.OpeningWindow -> view.LatexEditorView

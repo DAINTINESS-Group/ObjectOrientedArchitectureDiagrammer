@@ -1,0 +1,6 @@
+# Class dependencies of RecordSamples, one per line.
+# Written by ExpectedDependenciesGenerator (jdeps). Lines that start with #
+# are not checked: the source does not name the target (e.g. a.getB().run()).
+Circle -> Point
+Point -> Drawable
+Shape -> Point

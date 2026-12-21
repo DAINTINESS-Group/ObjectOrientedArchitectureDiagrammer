@@ -1,0 +1,12 @@
+# Package dependencies of LatexEditor, one per line.
+# Written by ExpectedDependenciesGenerator (jdeps). Lines that start with #
+# are not checked: the source does not name the target (e.g. a.getB().run()).
+controller -> controller.commands
+controller -> model
+controller.commands -> model
+model -> model.strategies
+model -> view
+model.strategies -> model
+view -> controller
+view -> model
+view -> model.strategies

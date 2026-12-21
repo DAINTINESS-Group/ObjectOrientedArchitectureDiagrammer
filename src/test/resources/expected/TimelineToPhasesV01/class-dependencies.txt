@@ -1,0 +1,43 @@
+# Class dependencies of TimelineToPhasesV01, one per line.
+# Written by ExpectedDependenciesGenerator (jdeps). Lines that start with #
+# are not checked: the source does not name the target (e.g. a.getB().run()).
+analysis.AnalyserFactory -> analysis.IAnalyser
+analysis.AnalyserFactory -> analysis.NaiveAnalyser
+analysis.IAnalyser -> analysis.Phase
+analysis.IAnalyser -> commons.TimeLine
+analysis.NaiveAnalyser -> analysis.IAnalyser
+analysis.NaiveAnalyser -> analysis.Phase
+analysis.NaiveAnalyser -> commons.TimeLine
+analysis.NaiveAnalyser -> commons.ValuePair
+analysis.Phase -> commons.ValuePair
+application.ClientApplication -> engine.EngineFactory
+application.ClientApplication -> engine.IEngine
+commons.TimeLine -> commons.ValuePair
+engine.EngineFactory -> engine.IEngine
+engine.EngineFactory -> engine.MainEngine
+engine.MainEngine -> analysis.AnalyserFactory
+engine.MainEngine -> analysis.IAnalyser
+engine.MainEngine -> commons.TimeLine
+engine.MainEngine -> engine.IEngine
+engine.MainEngine -> parsing.IParser
+engine.MainEngine -> parsing.ParserFactory
+engine.MainEngine -> visual.IVisualizer
+engine.MainEngine -> visual.VisualizerFactory
+parsing.IParser -> commons.TimeLine
+parsing.ParserFactory -> parsing.IParser
+parsing.ParserFactory -> parsing.SimpleTextParser
+parsing.SimpleTextParser -> commons.TimeLine
+parsing.SimpleTextParser -> commons.ValuePair
+parsing.SimpleTextParser -> parsing.IParser
+visual.AbstractRasterBasedVisualizer -> commons.TimeLine
+visual.AbstractRasterBasedVisualizer -> commons.ValuePair
+visual.ConsoleVisualizer -> commons.TimeLine
+visual.ConsoleVisualizer -> visual.AbstractRasterBasedVisualizer
+visual.ConsoleVisualizer -> visual.IVisualizer
+visual.HtmlVisualizer -> commons.TimeLine
+visual.HtmlVisualizer -> visual.AbstractRasterBasedVisualizer
+visual.HtmlVisualizer -> visual.IVisualizer
+visual.VisualizerFactory -> commons.TimeLine
+visual.VisualizerFactory -> visual.ConsoleVisualizer
+visual.VisualizerFactory -> visual.HtmlVisualizer
+visual.VisualizerFactory -> visual.IVisualizer
