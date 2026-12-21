@@ -11,6 +11,7 @@ Fixes and extensions of the AST parser, its outputs and its diagnostics. Every c
 - **Inner classes.** An inner class now has its own vertex, named `Outer::Inner`, with its own `extends`, `implements`, fields, methods and constructors. Before, all of them were counted to the outer class, which could then appear to extend two classes. A new `NESTING` relationship connects an outer class to its inner classes, and choosing a class in the project tree also chooses its inner classes. ([#53](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/53))
 - **Records.** A project with a `record` in its own file crashed with a `NullPointerException`. A record is now parsed as a class, with the interfaces it implements, and its components become private fields, as the Java compiler makes them. ([#55](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/55))
 - **Package declarations.** Each class now knows the package that its file declares (`LeafNode.packageName`) and its full name, `package.Class` (`LeafNode.fullName`). `ASTParser.createClassPackages` maps the full name of every class to its package. The key is the full name, because the same class name can exist in two packages. ([#58](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/58))
+- **Lost dependencies.** A class depended on another only through a field, a parameter, a return type or an object it creates with `new`. It now also depends on the classes it uses through static methods and constants (`Util.help()`, `Color.RED`, static imports), method references, `instanceof`, casts, class literals (`Target.class`) and local variables, whatever their value (`FileVisitor.UsedTypeVisitor`, `LeafNode.usedTypes`). A wildcard import (`import commons.*;`) no longer hides the classes of its package. In the package diagram of the tool itself, 57 of its 59 package dependencies (as `jdeps` counts them) are now found instead of 48, among them `model.diagram.exportation -> model.diagram.plantuml`. ([#63](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/63))
 
 ### Outputs
 
@@ -42,6 +43,7 @@ Fixes and extensions of the AST parser, its outputs and its diagnostics. Every c
     - a first rule over the whole model, `everyClassExtendsAtMostOneClass`.
 
   Known limits of the parser are kept as `@Disabled` tests, ready for the day they are fixed. ([#51](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/51))
+- **Expected dependencies.** Each test project has the list of the class and package dependencies that the parser must find, in `src/test/resources/expected/<project>/`, one `source -> target` per line. `ExpectedDependenciesGenerator` writes these lists with `jdeps` from the compiled classes; it is run by hand, and its output is checked by hand before a commit. `ExpectedDependenciesTest` fails with the list of the dependencies that the parser does not find. A new fixture, `DependencySamples`, has one class for each way a class can use another. ([#63](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/63))
 - Every fix above came with its own tests. 
 
 ### Code style
@@ -53,6 +55,7 @@ Fixes and extensions of the AST parser, its outputs and its diagnostics. Every c
 - **Parser**
     - An inner class that extends another inner class of the same outer class gets no arc. The AST log reports it as `MISSED`.
     - There is no composition, and aggregation is found only for some collections, and sometimes for types that only look like collections.
+    - A dependency is not found when the source does not name the class, e.g. through a chained call `a.getB().run()` or a lambda parameter, because the parser has no symbol solver. Such dependencies are comments in the expected files. In `Util.help()`, `Util` is taken for a class because it starts with a capital letter.
 - **Packages**
   - The map of `createClassPackages` is not used by the app yet.
   - The same package in two source folders, e.g. in `src/main/java` and `src/test/java`, gets the same short name twice when both are in one package diagram.
