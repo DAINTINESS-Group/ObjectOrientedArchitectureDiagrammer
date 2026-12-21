@@ -437,12 +437,10 @@ public class FileVisitor {
         public void visit(ImportDeclaration importDeclaration, Void arg) {
             super.visit(importDeclaration, arg);
 
-            imports.add(
-                    importDeclaration
-                            .getNameAsString()
-                            .replaceFirst("^import ", "")
-                            .trim()
-                            .replaceAll(";$", ""));
+            String name = importDeclaration.getNameAsString();
+            // For "import target.*;" the name is only "target", so we put the ".*" back,
+            // otherwise isImported never matches the classes of that package.
+            imports.add(importDeclaration.isAsterisk() ? name + ".*" : name);
         }
     }
 
