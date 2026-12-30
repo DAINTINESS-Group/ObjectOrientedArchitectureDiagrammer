@@ -1,0 +1,18 @@
+# Class dependencies of DependencySamples, one per line.
+# Written by ExpectedDependenciesGenerator (jdeps). Lines that start with #
+# are not checked: the source does not name the target (e.g. a.getB().run()).
+target.Factory -> target.Target
+uses.UsesCast -> target.Target
+uses.UsesClassLiteral -> target.Target
+uses.UsesEnumConstant -> target.Color
+uses.UsesField -> target.Target
+uses.UsesForEachVariable -> target.Factory
+uses.UsesForEachVariable -> target.Target
+uses.UsesInstanceof -> target.Target
+uses.UsesLocalFromCall -> target.Factory
+uses.UsesLocalFromCall -> target.Target
+uses.UsesLocalWithNew -> target.Target
+uses.UsesMethodReference -> helper.Util
+uses.UsesStaticCall -> helper.Util
+uses.UsesStaticImport -> helper.Util
+uses.UsesWildcardImport -> target.Target

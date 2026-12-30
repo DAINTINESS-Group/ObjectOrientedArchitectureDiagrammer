@@ -114,7 +114,10 @@ public class JavaFXClassDiagramExporterTest {
 
                             assertListsEqual(
                                     Arrays.asList(
-                                            "LatexEditorView", "LatexEditorView", "ChooseTemplate"),
+                                            "LatexEditorView",
+                                            "LatexEditorView",
+                                            "ChooseTemplate",
+                                            "Document"),
                                     targetArcVertex);
 
                             break;

@@ -559,4 +559,21 @@ public class PathTemplate {
             this.path = path;
         }
     }
+
+    public enum DependencySamples {
+        SRC(
+                Paths.get(
+                        String.format(
+                                "%s%s%s",
+                                PathConstructor.getCurrentPath(),
+                                File.separator,
+                                PathConstructor.constructPath(
+                                        "src", "test", "resources", "DependencySamples"))));
+
+        public final Path path;
+
+        DependencySamples(Path path) {
+            this.path = path;
+        }
+    }
 }

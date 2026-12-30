@@ -1,0 +1,10 @@
+# Package dependencies of RestaurantWeeklyEvaluationV03, one per line.
+# Written by ExpectedDependenciesGenerator (jdeps). Lines that start with #
+# are not checked: the source does not name the target (e.g. a.getB().run()).
+app -> controller
+app -> model
+controller -> load
+controller -> model
+controller -> reporting
+load -> model
+reporting -> model

@@ -1,0 +1,11 @@
+# Class dependencies of CollectionSamples, one per line.
+# Written by ExpectedDependenciesGenerator (jdeps). Lines that start with #
+# are not checked: the source does not name the target (e.g. a.getB().run()).
+ArrayOwner -> Apple
+BoxOwner -> Apple
+BoxOwner -> Box
+FqnOwner -> Apple
+ListOwner -> Apple
+ListenerOwner -> Listener
+SetOwner -> Apple
+TreeMapOwner -> Apple

@@ -87,6 +87,8 @@ public class PlantUMLClassifierVertexArcTest {
         VersionsManager --> VersionsStrategy
         VolatileVersionsStrategy o-- Document
         VersionsManager ..> Document
+        VersionsManager ..> StableVersionsStrategy
+        VersionsManager ..> VolatileVersionsStrategy
         VersionsStrategyFactory ..> StableVersionsStrategy
         VolatileVersionsStrategy ..|> VersionsStrategy
         """;

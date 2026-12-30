@@ -1,0 +1,11 @@
+# Package dependencies of TimelineToPhasesV01, one per line.
+# Written by ExpectedDependenciesGenerator (jdeps). Lines that start with #
+# are not checked: the source does not name the target (e.g. a.getB().run()).
+analysis -> commons
+application -> engine
+engine -> analysis
+engine -> commons
+engine -> parsing
+engine -> visual
+parsing -> commons
+visual -> commons

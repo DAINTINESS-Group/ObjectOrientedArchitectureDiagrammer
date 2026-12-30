@@ -1,0 +1,13 @@
+# Class dependencies of ParserTesting, one per line.
+# Written by ExpectedDependenciesGenerator (jdeps). Lines that start with #
+# are not checked: the source does not name the target (e.g. a.getB().run()).
+ImplementingClass -> ExtensionClass
+ImplementingClass -> TestingInterface
+ImplementingClass -> TestingInterface2
+InnerClassSample -> ExtensionClass
+InnerClassSample -> ImplementingClass
+InnerClassSample -> ObjectCreationSample
+InnerClassSample -> TestingInterface
+InnerClassSample -> TestingInterface2
+ObjectCreationSample -> ExtensionClass
+ObjectCreationSample -> ImplementingClass

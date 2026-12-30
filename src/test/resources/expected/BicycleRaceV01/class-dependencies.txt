@@ -1,0 +1,23 @@
+# Class dependencies of BicycleRaceV01, one per line.
+# Written by ExpectedDependenciesGenerator (jdeps). Lines that start with #
+# are not checked: the source does not name the target (e.g. a.getB().run()).
+bicycleBody.Bicycle -> bicycleBreaks.BrakeFactory
+bicycleBody.Bicycle -> bicycleBreaks.IBrakes
+bicycleBody.Bicycle -> bicyclePedal.IPedal
+bicycleBody.Bicycle -> bicyclePedal.PedalFactory
+bicycleBreaks.BrakeFactory -> bicycleBreaks.DuperBrakes
+bicycleBreaks.BrakeFactory -> bicycleBreaks.IBrakes
+bicycleBreaks.BrakeFactory -> bicycleBreaks.NiceBrakes
+bicycleBreaks.DuperBrakes -> bicycleBreaks.IBrakes
+bicycleBreaks.NiceBrakes -> bicycleBreaks.IBrakes
+bicyclePedal.PedalFactory -> bicyclePedal.IPedal
+bicyclePedal.PedalFactory -> bicyclePedal.SimplePedal
+bicyclePedal.PedalFactory -> bicyclePedal.ZuperPedal
+bicyclePedal.SimplePedal -> bicyclePedal.IPedal
+bicyclePedal.ZuperPedal -> bicyclePedal.IPedal
+mainApplication.BicycleSimpleApplication -> race.IRace
+mainApplication.BicycleSimpleApplication -> race.RaceTypeFactory
+race.RaceTypeFactory -> race.IRace
+race.RaceTypeFactory -> race.RaceWithStages
+race.RaceWithStages -> bicycleBody.Bicycle
+race.RaceWithStages -> race.IRace
