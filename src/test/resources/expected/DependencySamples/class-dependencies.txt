@@ -8,6 +8,8 @@ uses.UsesEnumConstant -> target.Color
 uses.UsesField -> target.Target
 uses.UsesForEachVariable -> target.Factory
 uses.UsesForEachVariable -> target.Target
+uses.UsesInnerClassField -> target.Shape
+uses.UsesInnerClassInstanceof -> target.Shape
 uses.UsesInstanceof -> target.Target
 uses.UsesLocalFromCall -> target.Factory
 uses.UsesLocalFromCall -> target.Target
