@@ -105,7 +105,9 @@ public class ClassifierVertex {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ClassifierVertex that = (ClassifierVertex) o;
+        // The path tells apart two classes with the same name in two packages.
         return vertexType == that.vertexType
+                && Objects.equals(path, that.path)
                 && Objects.equals(name, that.name)
                 && Objects.equals(methods, that.methods)
                 && Objects.equals(fields, that.fields);
@@ -113,7 +115,7 @@ public class ClassifierVertex {
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, vertexType, methods, fields);
+        return Objects.hash(path, name, vertexType, methods, fields);
     }
 
     @Override

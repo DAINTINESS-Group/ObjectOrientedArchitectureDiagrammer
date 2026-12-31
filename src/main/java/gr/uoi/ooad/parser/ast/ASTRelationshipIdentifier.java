@@ -179,7 +179,8 @@ public class ASTRelationshipIdentifier {
     private boolean doesFieldBelongToClass(String leafNodesType, String leafNodesName) {
         String[] types = leafNodesType.replace("[", ",").replace("]", ",").split(",");
         for (String type : types) {
-            if (leafNodesName.equals(type)) {
+            // An inner class that the source writes as Outer.Inner is named Outer::Inner
+            if (leafNodesName.equals(type) || leafNodesName.equals(type.replace(".", "::"))) {
                 return true;
             }
         }
@@ -201,15 +202,14 @@ public class ASTRelationshipIdentifier {
     }
 
     private boolean isImported(int j, List<String> imports) {
+        String packageName = leafNodes.get(j).parentNode().getNodeName();
+        // An inner class (Outer::Inner) is imported with its outer class.
+        String className = leafNodes.get(j).nodeName().split("::")[0];
         return imports.stream()
                 .anyMatch(
                         imprt ->
-                                (leafNodes.get(j).parentNode().getNodeName()
-                                                        + "."
-                                                        + leafNodes.get(j).nodeName())
-                                                .endsWith(imprt)
-                                        || (leafNodes.get(j).parentNode().getNodeName() + ".*")
-                                                .endsWith(imprt));
+                                (packageName + "." + className).endsWith(imprt)
+                                        || (packageName + ".*").endsWith(imprt));
     }
 
     private boolean isSubNode(int i, int j) {

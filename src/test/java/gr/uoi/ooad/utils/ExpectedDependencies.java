@@ -42,6 +42,7 @@ public final class ExpectedDependencies {
         PARSER_TESTING("ParserTesting", ""),
         RECORD_SAMPLES("RecordSamples", ""),
         RESTAURANT_WEEKLY_EVALUATION("RestaurantWeeklyEvaluationV03", "src/main/java"),
+        SAME_NAME_SAMPLES("SameNameSamples", ""),
         TIMELINE_TO_PHASES("TimelineToPhasesV01", "src");
 
         public final String folder;

@@ -88,4 +88,16 @@ class DependencySamplesTest {
                 .assertThatPackage("DependencySamples.uses")
                 .hasDependencyTo("DependencySamples.helper");
     }
+
+    @Test
+    void instanceOfInnerClassWrittenAsOuterDotInnerIsAssociationTest() {
+        given(interpreter)
+                .assertThatClass("UsesInnerClassInstanceof")
+                .hasDependencyTo("Shape::Circle");
+    }
+
+    @Test
+    void fieldOfAnInnerClassWrittenAsOuterDotInnerIsAnAssociation() {
+        given(interpreter).assertThatClass("UsesInnerClassField").hasAssociationTo("Shape::Circle");
+    }
 }
