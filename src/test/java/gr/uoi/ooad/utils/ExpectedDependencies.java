@@ -139,8 +139,11 @@ public final class ExpectedDependencies {
     private static String className(
             ClassifierVertex classifierVertex, Map<ClassifierVertex, String> packageOf) {
         String outerClass = classifierVertex.getName().split("::")[0];
+        // Two classes with the same name have longer names (first.Kind). The package comes
+        // from packageOf, so only the last part of the name is kept.
+        String className = outerClass.substring(outerClass.lastIndexOf('.') + 1);
         String packageName = packageOf.getOrDefault(classifierVertex, "");
-        return packageName.isEmpty() ? outerClass : packageName + "." + outerClass;
+        return packageName.isEmpty() ? className : packageName + "." + className;
     }
 
     /** Utility class. Do not instantiate. */
