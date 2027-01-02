@@ -592,4 +592,20 @@ public class PathTemplate {
             this.path = path;
         }
     }
+
+    public enum SamePackageSamples {
+        SRC(
+                Paths.get(
+                        String.format(
+                                "%s%s%s",
+                                PathConstructor.getCurrentPath(),
+                                File.separator,
+                                PathConstructor.constructPath(
+                                        "src", "test", "resources", "SamePackageSamples"))));
+        public final Path path;
+
+        SamePackageSamples(Path path) {
+            this.path = path;
+        }
+    }
 }

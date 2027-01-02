@@ -42,6 +42,19 @@ public class ClassDiagram {
     private List<ClassifierVertex> getChosenNodes(List<String> chosenClassesNames) {
         List<ClassifierVertex> chosenClasses = new ArrayList<>();
         for (String chosenClass : chosenClassesNames) {
+            // A chosen .java file comes as its path. It brings its own classes, its inner
+            // classes too, even if another file has a class with the same name.
+            List<ClassifierVertex> classesOfFile =
+                    sinkVertices.stream()
+                            .filter(it -> it.getPath() != null)
+                            .filter(it -> it.getPath().toString().equals(chosenClass))
+                            .toList();
+            if (!classesOfFile.isEmpty()) {
+                chosenClasses.addAll(classesOfFile);
+                continue;
+            }
+
+            // Otherwise the class is chosen by its name, as for class files.
             for (ClassifierVertex it : sinkVertices) {
                 if (it.getName().equals(chosenClass)) {
                     chosenClasses.add(it);

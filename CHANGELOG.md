@@ -14,6 +14,7 @@ Fixes and extensions of the AST parser, its outputs and its diagnostics. Every c
 - **Lost dependencies.** A class depended on another only through a field, a parameter, a return type or an object it creates with `new`. It now also depends on the classes it uses through static methods and constants (`Util.help()`, `Color.RED`, static imports), method references, `instanceof`, casts, class literals (`Target.class`) and local variables, whatever their value (`FileVisitor.UsedTypeVisitor`, `LeafNode.usedTypes`). A wildcard import (`import commons.*;`) no longer hides the classes of its package. In the package diagram of the tool itself, 57 of its 59 package dependencies (as `jdeps` counts them) are now found instead of 48, among them `model.diagram.exportation -> model.diagram.plantuml`. ([#63](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/63))
 - **Classes with the same name.** Two classes with the same name in two packages and the same fields and methods were one vertex, e.g. the two `ModifierType` enums of the tool itself, so a class diagram could draw an arrow to the wrong one. `ClassifierVertex.equals` and `hashCode` now also compare the path of the file. ([#64](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/64))
 - **Inner classes written as `Outer.Inner`.** A class that names an inner class of another class as `Outer.Inner`, e.g. `object instanceof Shape.Circle` or a field `Shape.Circle circle`, had no arc to it. Such a type now matches the vertex `Outer::Inner`, and the import of the outer class is enough. ([#64](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/64))
+- **Unique class names.** The outputs of a class diagram (the JavaFX view, PlantUML, GraphML, the layouts and the saved diagrams) know a class by its name, so a class diagram could not show two classes with the same name: the JavaFX view stopped with an `InvalidVertexException`, and PlantUML drew one box. A class now keeps its short name only if no other class of the project has the same one. Otherwise it gets its full name, e.g. `first.Kind` and `second.Kind`, or, if the full names are the same too, e.g. in two versions of a project side by side, the folders of its file (`ASTInterpreter.getUniqueNames`). ([#66](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/66))
 
 ### Outputs
 
@@ -23,6 +24,8 @@ Fixes and extensions of the AST parser, its outputs and its diagnostics. Every c
 - **Package names without the source folders.** The project tree and the package diagram showed the whole folder path of each package, e.g. `src.main.java.gr.uoi.ooad.parser`. When a project is opened, the folder of each class is now compared with the package that its file declares, and what comes before the package is a source folder (`PackagePrefix.suggest`, `ASTParser.suggestPrefixes`). A window lists these folders, the most common first, all checked, and the checked ones are hidden from the names (`PackagePrefix.display`), e.g. `gr.uoi.ooad.parser`. Only the shown text changes: the names that choose the classes and identify the packages stay the same. ([#61](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/61))
 
 - **Projects with both source and class files.** The package diagram was empty for projects with both `.java` and `.class`/`.jar` files, e.g. `BicycleRaceV01`. The project tree and `Project` now decide the kind of the project in one place, `ProjectKind.of`: a folder with at least one `.java` file is a source project. ([#62](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/62))
+
+- **Choosing a class in the project tree.** The project tree sent the class diagram only the name of each chosen file, e.g. `Kind`, and the diagram took the first class with that name, so of two classes with the same name only one was drawn, and sometimes the wrong one. The tree now sends the path of each chosen `.java` file, and the diagram draws the classes of that file, with its inner classes (`ProjectTreeView.getSelectedFiles`, `ClassDiagram.getChosenNodes`). Class files are still chosen by their full name. In the class diagram of the tool itself, both `ModifierType` enums are now drawn. ([#66](https://github.com/DAINTINESS-Group/ObjectOrientedArchitectureDiagrammer/pull/66))
 
 ### Logging
 
@@ -58,6 +61,7 @@ Fixes and extensions of the AST parser, its outputs and its diagnostics. Every c
     - An inner class that extends another inner class of the same outer class gets no arc. The AST log reports it as `MISSED`.
     - There is no composition, and aggregation is found only for some collections, and sometimes for types that only look like collections.
     - A dependency is not found when the source does not name the class, e.g. through a chained call `a.getB().run()` or a lambda parameter, because the parser has no symbol solver. Such dependencies are comments in the expected files. In `Util.help()`, `Util` is taken for a class because it starts with a capital letter.
+    - A type written with its package, e.g. `gr.uoi.ooad.model.graph.ModifierType`, is not found.
 - **Packages**
   - The map of `createClassPackages` is not used by the app yet.
   - The same package in two source folders, e.g. in `src/main/java` and `src/test/java`, gets the same short name twice when both are in one package diagram.
@@ -65,3 +69,5 @@ Fixes and extensions of the AST parser, its outputs and its diagnostics. Every c
 - **Outputs**
     - yEd has no ⊕, so GraphML shows an empty circle.
     - In the GUI, the diamond of an aggregation is never drawn.
+- **Logging**
+    - The AST log checks `extends` and `implements` by the short name of a class, e.g. `Kind` for `first.Kind`. So the `extends` and `implements` of a class with a longer name can be reported as `MISSED`, and those that point to it as `EXTERNAL`, although the parser finds them.

@@ -1,6 +1,7 @@
 package gr.uoi.ooad.view;
 
 import static gr.uoi.ooad.view.ProjectTreeView.FileType.PACKAGE;
+import static gr.uoi.ooad.view.ProjectTreeView.FileType.SOURCE;
 import static proguard.classfile.ClassConstants.CLASS_FILE_EXTENSION;
 import static proguard.classfile.JavaConstants.JAVA_FILE_EXTENSION;
 import static proguard.classfile.JavaTypeConstants.PACKAGE_SEPARATOR;
@@ -12,7 +13,9 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableSet;
 import javafx.fxml.FXML;
@@ -31,6 +34,8 @@ public class ProjectTreeView {
 
     private final List<String> folderFiles = new ArrayList<>();
     private final List<String> files = new ArrayList<>();
+    // Two .java files can have the same name in two folders: their paths tell them apart
+    private final Map<CheckBoxTreeItem<String>, Path> sourceFiles = new HashMap<>();
     private final TreeViewResizer resizer = new TreeViewResizer();
     private CheckBoxTreeItem<String> rootItem;
     private final ProjectKind projectType;
@@ -105,8 +110,12 @@ public class ProjectTreeView {
                 name = ClassUtil.externalClassName(subtractFileExtension(relativePath));
             }
 
-            parent.getChildren().add(new CheckBoxTreeItem<>(name));
+            CheckBoxTreeItem<String> treeItem = new CheckBoxTreeItem<>(name);
+            parent.getChildren().add(treeItem);
             files.add(name);
+            if (string.endsWith(JAVA_FILE_EXTENSION)) {
+                sourceFiles.put(treeItem, path);
+            }
         }
     }
 
@@ -136,7 +145,12 @@ public class ProjectTreeView {
         List<String> selectedFiles = new ArrayList<>();
         for (CheckBoxTreeItem<?> item : checkedItems) {
             String name = (String) item.getValue();
-            if (files.contains(name)) {
+            if (fileType == SOURCE && sourceFiles.containsKey(item)) {
+                // A .java file goes as its path, so the diagram draws the class of this file.
+
+                selectedFiles.add(sourceFiles.get(item).toString());
+            } else if (files.contains(name)) {
+                // TODO: bug in folder src.main.java  -> ends in .java so it is ignored
                 if (name.endsWith(JAVA_FILE_EXTENSION)) {
                     name = subtractFileExtension(name);
                 }

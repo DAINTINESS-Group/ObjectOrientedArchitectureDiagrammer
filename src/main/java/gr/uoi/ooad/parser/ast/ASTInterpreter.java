@@ -15,9 +15,11 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class ASTInterpreter implements Interpreter {
 
@@ -63,6 +65,7 @@ public class ASTInterpreter implements Interpreter {
     }
 
     private void populateVertexMaps(Map<Path, PackageNode> packageNodes) {
+        Map<LeafNode, String> uniqueNames = getUniqueNames(packageNodes.values());
         for (PackageNode packageNode : packageNodes.values()) {
             PackageVertex vertex =
                     packageNodeVertexMap.computeIfAbsent(
@@ -79,7 +82,7 @@ public class ASTInterpreter implements Interpreter {
             for (LeafNode leafNode : packageNode.getLeafNodes().values()) {
                 ClassifierVertex classifierVertex =
                         leafNodeSinkVertexMap.computeIfAbsent(
-                                leafNode, ASTInterpreter::createSinkVertex);
+                                leafNode, it -> createSinkVertex(it, uniqueNames.get(it)));
                 vertex.addSinkVertex(classifierVertex);
             }
         }
@@ -134,11 +137,52 @@ public class ASTInterpreter implements Interpreter {
         }
     }
 
-    private static ClassifierVertex createSinkVertex(LeafNode leafNode) {
+    /**
+     * The diagrams know a class by its name, so every class needs a name of its own. Two classes
+     * with the same name get their full names, e.g. first.Kind and second.Kind. If these are the
+     * same too, they get the folders of their files, as the packages of the package diagram.
+     */
+    private static Map<LeafNode, String> getUniqueNames(Collection<PackageNode> packageNodes) {
+        Map<String, List<LeafNode>> leafNodesByName =
+                packageNodes.stream()
+                        .flatMap(it -> it.getLeafNodes().values().stream())
+                        .collect(Collectors.groupingBy(LeafNode::nodeName));
+
+        Map<LeafNode, String> uniqueNames = new HashMap<>();
+        for (List<LeafNode> sameName : leafNodesByName.values()) {
+            for (LeafNode leafNode : sameName) {
+                uniqueNames.put(leafNode, getUniqueName(leafNode, sameName));
+            }
+        }
+        return uniqueNames;
+    }
+
+    private static String getUniqueName(LeafNode leafNode, List<LeafNode> sameName) {
+        if (sameName.size() == 1) {
+            return leafNode.nodeName();
+        }
+        if (haveDifferentFullNames(sameName)) {
+            return leafNode.fullName();
+        }
+        return leafNode.parentNode().getNodeName() + "." + leafNode.nodeName();
+    }
+
+    private static boolean haveDifferentFullNames(List<LeafNode> leafNodes) {
+        Set<String> fullNames = new HashSet<>();
+        for (LeafNode leafNode : leafNodes) {
+            // add returns false when the set has this full name already.
+            if (leafNode.packageName().isEmpty() || !fullNames.add(leafNode.fullName())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static ClassifierVertex createSinkVertex(LeafNode leafNode, String name) {
         ClassifierVertex classifierVertex =
                 new ClassifierVertex.ClassifierVertexBuilder()
                         .withPath(leafNode.path())
-                        .withName(leafNode.nodeName())
+                        .withName(name)
                         .withVertexType(TypeConverter.convertVertexType(leafNode.nodeType()))
                         .build();
 
